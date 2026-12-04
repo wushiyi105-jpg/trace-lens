@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block body %}<a href="/app/results/{{record.id}}">← 回到成果</a><section class="panel pad"><p class="eyebrow">FROZEN EVIDENCE / SOURCE REVISION {{record.data.subject_revision}}</p><h1>{{evidence.label}}</h1><code>{{evidence.id}}</code><pre>{{evidence.text}}</pre><p class="muted">这是本任务证据快照；后续业务编辑不会替换旧成果中的原文。</p></section>{% endblock %}

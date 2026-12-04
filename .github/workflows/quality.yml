@@ -1,0 +1,91 @@
+name: quality
+on:
+  push:
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+      - "LICENSE"
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install uv==0.13.12
+      - run: uv sync --locked --extra dev
+      - run: uv run --locked ruff check trace_lens tests
+      - name: Compile package
+        run: uv run --locked python -m compileall -q trace_lens tests
+      - name: Migrate empty SQLite database
+        run: |
+          mkdir -p artifacts
+          TRACE_LENS_DB_URL=sqlite:///artifacts/ci.db uv run --locked alembic upgrade head
+      - name: Downgrade and upgrade again
+        run: |
+          TRACE_LENS_DB_URL=sqlite:///artifacts/ci.db uv run --locked alembic downgrade base
+          TRACE_LENS_DB_URL=sqlite:///artifacts/ci.db uv run --locked alembic upgrade head
+      - name: Domain, store, task and HTTP adapter behavior
+        shell: bash
+        run: |
+          set -o pipefail
+          uv run --locked pytest -q --junitxml=artifacts/junit.xml | tee artifacts/pytest.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trace-lens-contracts-${{ matrix.python }}
+          path: artifacts/
+
+  ui-evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install uv==0.13.12
+      - run: uv sync --locked --extra dev
+      - run: uv run --locked playwright install --with-deps chromium
+      - name: Start synthetic OpenAI-compatible model
+        run: |
+          mkdir -p artifacts
+          nohup uv run --locked python scripts/mock_model.py > artifacts/mock.log 2>&1 &
+          echo $! > artifacts/mock.pid
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8766/health > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat artifacts/mock.log
+          exit 1
+      - name: Seed import, task and result
+        run: uv run --locked python scripts/seed_demo.py
+      - name: Start workbench
+        run: |
+          TRACE_LENS_DATA_DIR=artifacts \
+            nohup uv run --locked uvicorn trace_lens.iface.web:create_app --factory --host 127.0.0.1 --port 8043 > artifacts/server.log 2>&1 &
+          echo $! > artifacts/server.pid
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8043/health > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat artifacts/server.log
+          exit 1
+      - name: Capture four-width pages
+        run: TRACE_LENS_BASE=http://127.0.0.1:8043 uv run --locked python scripts/capture_ui.py
+      - name: Stop helpers
+        if: always()
+        run: |
+          test -f artifacts/server.pid && kill "$(cat artifacts/server.pid)" || true
+          test -f artifacts/mock.pid && kill "$(cat artifacts/mock.pid)" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trace-lens-ui-evidence
+          path: artifacts/

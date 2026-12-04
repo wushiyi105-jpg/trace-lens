@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block body %}<section class="panel pad narrow"><p class="eyebrow">UNABLE TO CONTINUE</p><h1>这一步没有保存</h1><p>{{error}}</p>{% if saved_input %}<details open><summary>保留的输入</summary><pre>{{saved_input|pretty}}</pre></details>{% endif %}<p><a class="button" href="javascript:history.back()">返回检查输入</a> <a href="/app">回到工作区</a></p></section>{% endblock %}
