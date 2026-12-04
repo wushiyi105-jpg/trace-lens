@@ -157,7 +157,8 @@ def export_result(record):
         report = data['reports'][key]
         lines += ['## ' + title, '', report['summary'], '']
         for item in report['items']:
-            lines += ['### ' + item['title'], '', item['body'], '']
+            lines += ['### ' + item['title'], '', '- 状态：' + (item['status'] or 'unknown'),
+                      '', item['body'], '']
             for ref in item['refs']:
                 evidence = data['evidence'][ref]
                 lines += ['- 依据 ' + ref + '：' + evidence['label']]

@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from trace_lens.app.model_tasks import fingerprint
+from trace_lens.app.model_tasks import export_result, fingerprint
 from trace_lens.config import Settings
 from trace_lens.domain.errors import Conflict
 from trace_lens.iface.web import create_app
@@ -28,6 +28,8 @@ def test_task_runs_four_capabilities_and_writes_result(workspace):
     assert result['data']['reports']['judge']['items'][0]['refs'] == ['event-root', 'event-search1']
     assert result['data']['evaluations'] == []
     assert len(result['data']['evidence']) == 2
+    text = export_result(result)
+    assert text.count('- 状态：') == sum(len(report['items']) for report in result['data']['reports'].values())
 
 
 def test_config_change_pauses_before_next_model_call(workspace):
