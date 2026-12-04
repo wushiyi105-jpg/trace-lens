@@ -23,8 +23,10 @@ def redact(value):
 
 
 def parse_trace(text):
-    if not text.strip() or len(text.encode()) > 2 * 1024 * 1024:
-        raise DomainError('轨迹需为非空JSON/JSONL，最大2MiB')
+    if not text.strip():
+        raise DomainError('轨迹不能为空白')
+    if len(text.encode()) > 2 * 1024 * 1024:
+        raise DomainError('轨迹最大2MiB')
     try:
         raw = json.loads(text)
         rows = raw.get('events', raw.get('spans', [])) if isinstance(raw, dict) else raw
