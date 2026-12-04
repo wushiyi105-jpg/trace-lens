@@ -27,7 +27,7 @@
 
 - 本地只做静态检查、空库迁移、TestClient 冒烟和真实浏览器截图；项目 pytest 正式以 GitHub Actions 为准。
 - CI 会跑 Python 3.10/3.12 的 Ruff、Alembic 空库升级/回滚/再升级、pytest，以及独立 UI job 的合成 OpenAI-compatible HTTP 服务 + 真实 Uvicorn/Playwright。
-- 远端 CI run `47309124427`（提交 `464fe95a0e4104befc9a7b9f9d862ae9acea969b`）：`contracts (3.10)` 18 passed、`contracts (3.12)` 18 passed、`ui-evidence` success，抓取 76 页；`artifacts/ui-flow.json` 76 条，bad 0。
+- 远端 CI：提交 `464fe95a0e4104befc9a7b9f9d862ae9acea969b` 的 run `47309124427` 三 job 成功；提交 `f63878c000998a78ed08abcad73e8ea649ce2cb4` 的 run `47309610252` 亦三 job 成功。`contracts (3.10)` 18 passed、`contracts (3.12)` 18 passed、`ui-evidence` success，抓取 76 页；`artifacts/ui-flow.json` 76 条，bad 0。
 - 本地 wheel `trace_lens-0.1.0-py3-none-any.whl` 含模板、CSS 和迁移；空库 `upgrade → downgrade → upgrade` 通过。
 
 ## 历史
