@@ -1,6 +1,6 @@
 # Build status
 
-版本 `0.1.0`。状态：已从移交在制品接续，完成包内资源定位、启动/迁移基础、领域与任务失败场景测试、合成 HTTP 模型适配器测试和 GitHub Actions 工作流；远端 CI 结果以本文件后续回写为准。不是整款完成或验收通过。
+版本 `0.1.0`。状态：已完成包内资源定位、启动/迁移基础、领域与任务失败场景测试、合成 HTTP 模型适配器测试、四档 UI 证据和 GitHub Actions；远端 CI run `47309124427` 三 job 成功。不是整款完成或验收通过。
 
 ## 当前实现
 
@@ -27,7 +27,8 @@
 
 - 本地只做静态检查、空库迁移、TestClient 冒烟和真实浏览器截图；项目 pytest 正式以 GitHub Actions 为准。
 - CI 会跑 Python 3.10/3.12 的 Ruff、Alembic 空库升级/回滚/再升级、pytest，以及独立 UI job 的合成 OpenAI-compatible HTTP 服务 + 真实 Uvicorn/Playwright。
-- 远端 CI 结果待回写。
+- 远端 CI run `47309124427`（提交 `464fe95a0e4104befc9a7b9f9d862ae9acea969b`）：`contracts (3.10)` 18 passed、`contracts (3.12)` 18 passed、`ui-evidence` success，抓取 76 页；`artifacts/ui-flow.json` 76 条，bad 0。
+- 本地 wheel `trace_lens-0.1.0-py3-none-any.whl` 含模板、CSS 和迁移；空库 `upgrade → downgrade → upgrade` 通过。
 
 ## 历史
 
