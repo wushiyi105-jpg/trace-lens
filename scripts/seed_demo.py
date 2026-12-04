@@ -1,8 +1,8 @@
 import json
+import os
 import shutil
 from pathlib import Path
 
-from trace_lens.adapters.model import MockModel
 from trace_lens.app.model_tasks import fingerprint
 from trace_lens.app.service import Service
 from trace_lens.config import Settings
@@ -10,7 +10,7 @@ from trace_lens.domain.traces import seed_trace
 from trace_lens.iface.shared import Workspace
 
 ROOT = Path(__file__).resolve().parents[1]
-ARTIFACTS = ROOT / 'artifacts'
+ARTIFACTS = Path(os.environ.get('TRACE_LENS_ARTIFACTS', ROOT / 'artifacts')).resolve()
 
 
 def main():
@@ -19,7 +19,7 @@ def main():
     (ARTIFACTS / 'master.key').unlink(missing_ok=True)
     shutil.rmtree(ARTIFACTS / 'ui', ignore_errors=True)
 
-    ws = Workspace(Settings(ARTIFACTS, ''), Service, MockModel())
+    ws = Workspace(Settings(ARTIFACTS, ''), Service)
     ws.store.save_config({
         'base_url': 'http://127.0.0.1:8766/v1',
         'model': 'mock-review',

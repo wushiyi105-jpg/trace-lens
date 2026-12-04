@@ -1,4 +1,5 @@
 import json
+import os
 
 import httpx
 from jsonschema import Draft202012Validator
@@ -11,6 +12,8 @@ REPORT = 'Return JSON {"summary":"...","items":[{"title":"...","body":"...","ref
 
 class HttpModel:
     def call(self, capability, context, config):
+        trace = context.get('_trace') or {}
+        clean = {k: v for k, v in context.items() if k != '_trace'}
         if capability == 'evaluate':
             messages = [{'role': 'system', 'content': context['system']},
                         {'role': 'user', 'content': context['user']}]
@@ -18,11 +21,18 @@ class HttpModel:
             system = PLAN if capability == 'plan' else REPORT
             system += '\nProduct: Trace Lens. Capability: ' + capability + '. ' + context.get('instruction', '')
             messages = [{'role': 'system', 'content': system},
-                        {'role': 'user', 'content': json.dumps(context, ensure_ascii=False)}]
+                        {'role': 'user', 'content': json.dumps(clean, ensure_ascii=False)}]
+        headers = {'Authorization': 'Bearer ' + config['key']}
+        if trace:
+            headers['X-Trace-Lens-Task'] = str(trace.get('task_id', ''))
+            headers['X-Trace-Lens-Subject'] = str(trace.get('subject_id', ''))
+            headers['X-Trace-Lens-Scope'] = ','.join(trace.get('scope', []))
+        if os.environ.get('GITHUB_SHA'):
+            headers['X-GitHub-SHA'] = os.environ['GITHUB_SHA']
         try:
             with httpx.Client(timeout=35, follow_redirects=False, trust_env=False) as client:
                 response = client.post(config['base_url'].rstrip('/') + '/chat/completions',
-                                       headers={'Authorization': 'Bearer ' + config['key']},
+                                       headers=headers,
                                        json={'model': config['model'], 'messages': messages, 'temperature': 0.1})
             if len(response.content) > 2 * 1024 * 1024:
                 raise ModelError('模型响应超过 2MiB')

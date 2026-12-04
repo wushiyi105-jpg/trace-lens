@@ -60,6 +60,8 @@ class Tasks:
             raise Conflict('模型预算、截止时间或执行租约已到，不再发请求')
         resolved = {'base_url': config['base_url'], 'model': config['model'],
                     'key': self.secrets.decrypt(config['cipher'])}
+        context = {**context, '_trace': {'task_id': task['id'], 'subject_id': task['subject_id'],
+                                         'scope': task['scope']}}
         return self.model.call(capability, context, resolved)
 
     def run(self, task_id):
